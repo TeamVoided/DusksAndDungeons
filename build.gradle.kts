@@ -1,4 +1,4 @@
-@file:Suppress("LocalVariableName", "VariableNaming")
+@file:Suppress("PropertyName", "VariableNaming")
 
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
@@ -18,8 +18,6 @@ plugins {
 
 repositories {
     maven("https://maven.fabricmc.net/")
-    maven("https://teamvoided.org/releases") { content { includeGroup("org.teamvoided") } }
-    maven("https://teamvoided.org/snapshots") { content { includeGroup("org.teamvoided") } }
     maven("https://maven.fzzyhmstrs.me/") { name = "FzzyMaven"; content { includeGroup("me.fzzyhmstrs") } }
     maven("https://maven.terraformersmc.com/") { // ModMenu, EMI
         name = "Terraformers"
@@ -38,6 +36,8 @@ repositories {
     maven("https://api.modrinth.com/maven") { content { includeGroup("maven.modrinth") } }
     mavenLocal()
     mavenCentral()
+    maven("https://teamvoided.org/releases") { content { includeGroup("org.teamvoided") } }
+    maven("https://teamvoided.org/snapshots") { content { includeGroup("org.teamvoided") } }
 }
 
 dependencies {
@@ -69,7 +69,6 @@ dependencies {
     modLocalRuntime(libs.emi)
     // Testing
     modImplementation(libs.bundles.cw)
-
 }
 
 val username = "vDev"
@@ -77,7 +76,7 @@ val uuid = iridium.fetchUUID(username) // Dev & vDev will always be null
 
 loom {
     splitEnvironmentSourceSets()
-//    accessWidenerPath.set(File("src/main/resources/${iridium.modId}.classtweaker"))
+    accessWidenerPath.set(projectDir.resolve("src/main/resources/${iridium.modId}.classtweaker"))
 
     mods {
         register(iridium.modId) {
@@ -88,19 +87,19 @@ loom {
 
     runs {
         named("client") {
-            runDirectory = File("run")
+            runDirectory = projectDir.resolve("run")
             programArguments.addAll("--username", username)
             uuid?.let { programArguments.addAll("--uuid", it) }
         }
 
         create("randomClient") {
             client()
-            runDirectory = File("run")
+            runDirectory = projectDir.resolve("run")
         }
 
         create("TestWorld") {
             client()
-            runDirectory = File("run")
+            runDirectory = projectDir.resolve("run")
             programArguments.addAll("--quickPlaySingleplayer", "test", "--username", username)
             uuid?.let { programArguments.addAll("--uuid", it) }
         }
@@ -151,7 +150,7 @@ tasks {
 
     sourceSets.forEach { set ->
         named<ProcessResources>(set.processResourcesTaskName) {
-            var expandProps = iridium.props.toMutableMap()
+            val expandProps = iridium.props.toMutableMap()
             iridium.appendLibsVersionProps(expandProps, projectDir.resolve("libs.versions.toml"))
             filesMatching(
                 listOf("pack.mcmeta", "fabric.mod.json", "META-INF/mods.toml", "META-INF/neoforge.mods.toml")

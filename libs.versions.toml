@@ -1,18 +1,18 @@
 # see https://fabricmc.net/develop/ for new versions
 [versions]
     java = "21"
-    kotlin = "2.4.10"
+    kotlin = "2.5.0"
     fabric_loom = "1.19-SNAPSHOT"
     iridium = "4.0.0"
     # Dependencies
     minecraft = "1.21.1"
-    fabric_loader = "0.19.3"
-    fabric_api = "0.116.15+1.21.1"
-    fabric_kotlin = "1.13.13+kotlin.2.4.10"
-    fzzy_config = "0.7.6+1.21"
+    fabric_loader = "0.20.1"
+    fabric_api = "0.116.18+1.21.1"
+    fabric_kotlin = "1.14.4+kotlin.2.5.0"
+    fzzy_config = "0.7.7+1.21"
+    voidlib = "0.1.1+1.21.1"
     lithostitched = "1.8.0+beta5-fabric-21.1"
     reef = "0.2.0-beta.2"
-    voidlib = "0.1.1+1.21.1"
     voidmill = "1.0.4"
     taglighting = "1.0.0+1.21.1"
     # Compatibility
