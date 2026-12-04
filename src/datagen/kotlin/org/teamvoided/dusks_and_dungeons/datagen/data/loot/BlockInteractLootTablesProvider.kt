@@ -7,12 +7,12 @@ import net.minecraft.world.item.Items
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.storage.loot.LootPool
 import net.minecraft.world.level.storage.loot.LootTable
-import org.teamvoided.dusks_and_dungeons.block.pumpkin.CarvableBlock
 import org.teamvoided.dusks_and_dungeons.init.DnDBlocks
 import org.teamvoided.dusks_and_dungeons.init.DnDItems
-import org.teamvoided.dusks_and_dungeons.init.DnDLootContext.BLOCK_INTERACT
+import org.teamvoided.voidlib.api.block.Carvable
 import org.teamvoided.voidlib.devin.FabricOutput
 import org.teamvoided.voidlib.devin.FutureProvider
+import org.teamvoided.voidlib.init.VLootContextParamSets.BLOCK_INTERACT
 import java.util.function.BiConsumer
 
 class BlockInteractLootTablesProvider(o: FabricOutput, p: FutureProvider) :
@@ -46,7 +46,7 @@ class BlockInteractLootTablesProvider(o: FabricOutput, p: FutureProvider) :
     }
 
     fun BiConsumer<ResourceKey<LootTable>, LootTable.Builder>.carvedBlock(block: Block, table: LootTable.Builder) {
-        accept(CarvableBlock.crateKey(block), table)
+        accept(Carvable.crateKey(block), table)
     }
 
 }
