@@ -14,6 +14,7 @@ import net.minecraft.world.level.block.state.BlockState
 
 interface CryingBlock {
 
+    // TODO(1.0) account for block shape
     fun createParticles(state: BlockState, level: Level, pos: BlockPos, random: RandomSource) {
         if (random.nextInt(5) != 0) return
 

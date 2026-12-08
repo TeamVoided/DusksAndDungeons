@@ -9,6 +9,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties
 import org.teamvoided.dusks_and_dungeons.impl.LightableRegistryImpl
 import java.util.function.Predicate
 
+//TODO(vlib) voidlib
 object LightableRegistry {
 
     /**
