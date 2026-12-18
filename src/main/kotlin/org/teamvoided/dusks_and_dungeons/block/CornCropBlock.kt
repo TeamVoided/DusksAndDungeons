@@ -31,10 +31,13 @@ import org.teamvoided.dusks_and_dungeons.util.cropHasSufficientLight
 import java.lang.Integer.min
 
 // TODO fix corn deleting bedrock
-class CornCropBlock(settings: Properties) : TripleTallPlantBlock(settings), BonemealableBlock {
+open class CornCropBlock(properties: Properties) : TripleTallPlantBlock(properties), BonemealableBlock {
 
     init {
-        this.registerDefaultState(stateDefinition.any().setValue(SECTION, TripleBlockSection.BOTTOM))
+        registerDefaultState(
+            stateDefinition.any()
+                .setValue(SECTION, TripleBlockSection.BOTTOM)
+        )
     }
 
     override fun createBlockStateDefinition(builder: StateDefinition.Builder<Block, BlockState>) {
@@ -42,11 +45,7 @@ class CornCropBlock(settings: Properties) : TripleTallPlantBlock(settings), Bone
         builder.add(AGE)
     }
 
-    override fun getStateForPlacement(ctx: BlockPlaceContext): BlockState = this.defaultBlockState()
-
-    public override fun getShape(
-        state: BlockState, world: BlockGetter, pos: BlockPos, context: CollisionContext
-    ): VoxelShape {
+    override fun getShape(state: BlockState, level: BlockGetter, pos: BlockPos, ctx: CollisionContext): VoxelShape {
         val age = state.getValue(AGE)
         if (age % 2 != 0) {
             return FULL_SHAPE
@@ -56,13 +55,17 @@ class CornCropBlock(settings: Properties) : TripleTallPlantBlock(settings), Bone
             (age == 0 && section == TripleBlockSection.BOTTOM) ||
             (age == 2 && section == TripleBlockSection.MIDDLE) ||
             (age == 4 && section == TripleBlockSection.TOP)
-        ) HALF_SHAPE
-        else FULL_SHAPE
+        )
+            HALF_SHAPE
+        else
+            FULL_SHAPE
     }
+
+    override fun getStateForPlacement(ctx: BlockPlaceContext): BlockState = defaultBlockState()
 
     public override fun updateShape(
         state: BlockState, direction: Direction, neighborState: BlockState,
-        level: LevelAccessor, pos: BlockPos, neighborPos: BlockPos
+        level: LevelAccessor, pos: BlockPos, neighborPos: BlockPos,
     ): BlockState {
         val blockSection = state.getValue(SECTION)
         return if (heightAtAge(state.getValue(AGE), 3)) {
@@ -80,126 +83,134 @@ class CornCropBlock(settings: Properties) : TripleTallPlantBlock(settings), Bone
         }
     }
 
-    override fun neighborUpdatesAboveAndBelow(
-        state: BlockState,
-        dir: Direction,
-        neighborState: BlockState
-    ): Boolean {
-        if (heightAtAge(state.getValue(AGE), 3))
+    override fun neighborUpdatesAboveAndBelow(state: BlockState, dir: Direction, neighborState: BlockState): Boolean {
+        if (heightAtAge(state.getValue(AGE), 3)) {
             return super.neighborUpdatesAboveAndBelow(state, dir, neighborState)
-        else if (heightAtAge(state.getValue(AGE), 2)) {
+        } else if (heightAtAge(state.getValue(AGE), 2)) {
             val section = state.getValue(SECTION)
             return ((dir == Direction.UP && section != TripleBlockSection.MIDDLE && neighborState.`is`(this)) ||
                     (dir == Direction.DOWN && section != TripleBlockSection.BOTTOM && neighborState.`is`(this)))
-        } else return true
-    }
-
-    public override fun canSurvive(state: BlockState, world: LevelReader, pos: BlockPos): Boolean {
-        return if (isLowestSection(state) && !hasEnoughLight(world, pos)) false
-        else super.canSurvive(state, world, pos)
-    }
-
-    override fun mayPlaceOn(floor: BlockState, world: BlockGetter, pos: BlockPos): Boolean = floor.`is`(Blocks.FARMLAND)
-
-    public override fun entityInside(state: BlockState, world: Level, pos: BlockPos, entity: Entity) {
-        if (entity is Ravager && world.gameRules.getBoolean(GameRules.RULE_MOBGRIEFING)) {
-            world.destroyBlock(pos, true, entity)
-        }
-        super.entityInside(state, world, pos, entity)
-    }
-
-    public override fun canBeReplaced(state: BlockState, context: BlockPlaceContext): Boolean = false
-
-    override fun setPlacedBy(level: Level, pos: BlockPos, state: BlockState, entity: LivingEntity?, itemStack: ItemStack) =
-        Unit
-
-    public override fun isRandomlyTicking(state: BlockState): Boolean =
-        state.getValue(SECTION) == TripleBlockSection.BOTTOM && !this.isMaxAge(state)
-
-    public override fun randomTick(state: BlockState, world: ServerLevel, pos: BlockPos, random: RandomSource) {
-        val moisture = cropGetGrowthSpeed(this, world, pos)
-        val chance = random.nextInt((25f / moisture).toInt() + 1) == 0
-        if (chance) {
-            this.grow(world, state, pos, 1)
+        } else {
+            return true
         }
     }
 
-    fun withAge(age: Int): BlockState =
-        if (age >= 6) defaultCornPlant().defaultBlockState() else defaultCornCrop().defaultBlockState()
+    public override fun canSurvive(state: BlockState, level: LevelReader, pos: BlockPos): Boolean {
+        return if (isLowestSection(state) && !hasEnoughLight(level, pos))
+            false
+        else
+            super.canSurvive(state, level, pos)
+    }
 
+    override fun mayPlaceOn(floor: BlockState, level: BlockGetter, pos: BlockPos): Boolean = floor.`is`(Blocks.FARMLAND)
 
-    private fun grow(world: ServerLevel, state: BlockState, pos: BlockPos, amount: Int) {
+    public override fun entityInside(state: BlockState, level: Level, pos: BlockPos, entity: Entity) {
+        if (entity is Ravager && level.gameRules.getBoolean(GameRules.RULE_MOBGRIEFING)) {
+            level.destroyBlock(pos, true, entity)
+        }
+        super.entityInside(state, level, pos, entity)
+    }
+
+    public override fun canBeReplaced(state: BlockState, ctx: BlockPlaceContext): Boolean = false
+
+    override fun setPlacedBy(level: Level, pos: BlockPos, state: BlockState, entity: LivingEntity?, stack: ItemStack) {
+    }
+
+    public override fun isRandomlyTicking(state: BlockState): Boolean {
+        return state.getValue(SECTION) == TripleBlockSection.BOTTOM && !isMaxAge(state)
+    }
+
+    public override fun randomTick(state: BlockState, level: ServerLevel, pos: BlockPos, random: RandomSource) {
+        val moisture = cropGetGrowthSpeed(this, level, pos)
+        if (random.nextInt((25f / moisture).toInt() + 1) == 0) {
+            grow(level, state, pos, 1)
+        }
+    }
+
+    open fun cornStalk(): Block = DnDBlocks.CORN
+
+    open fun nextState(oldState: BlockState, age: Int): BlockState {
+        return if (age >= 6)
+            cornStalk().defaultBlockState()
+        else
+            oldState.setValue(SECTION, TripleBlockSection.BOTTOM)
+    }
+
+    @Suppress("SameParameterValue")
+    private fun grow(level: ServerLevel, state: BlockState, pos: BlockPos, amount: Int) {
         val newAge = min((state.getValue(AGE) + amount), MAX_AGE)
-        if (this.canGrow(world, pos, state, newAge)) {
-            val blockState = withAge(newAge).trySetValue(AGE, newAge)
-            world.setBlock(pos, blockState, 2)
+        if (canGrow(level, pos, state, newAge)) {
+            val blockState = nextState(state, newAge).trySetValue(AGE, newAge)
+            level.setBlock(pos, blockState, UPDATE_CLIENTS)
             val height = heightAtAge(newAge)
             if (height >= 2) {
-                world.setBlock(pos.above(), blockState.setValue(SECTION, TripleBlockSection.MIDDLE), 2)
+                level.setBlock(pos.above(), blockState.setValue(SECTION, TripleBlockSection.MIDDLE), UPDATE_CLIENTS)
                 if (height >= 3) {
-                    world.setBlock(pos.above(2), blockState.setValue(SECTION, TripleBlockSection.TOP), 2)
+                    level.setBlock(
+                        pos.above(2),
+                        blockState.setValue(SECTION, TripleBlockSection.TOP),
+                        UPDATE_CLIENTS
+                    )
                 }
             }
         }
     }
 
-    private fun canGrow(world: LevelReader, pos: BlockPos, state: BlockState, age: Int): Boolean {
-        return !this.isMaxAge(state) &&
-                hasEnoughLight(world, pos) &&
-                (age > 1 || canGrowInto(world, pos.above()))
-    }
-
     private fun isMaxAge(state: BlockState): Boolean = state.getValue(AGE) >= MAX_AGE
 
-    private fun getLowerHalf(world: LevelReader, pos: BlockPos, state: BlockState): LowerHalfInfo? {
+    private fun canGrow(level: LevelReader, pos: BlockPos, state: BlockState, age: Int): Boolean {
+        return !isMaxAge(state) && hasEnoughLight(level, pos) && (age > 1 || canGrowInto(level, pos.above()))
+    }
+
+    private fun canGrowInto(level: LevelReader, pos: BlockPos): Boolean {
+        val state = level.getBlockState(pos)
+        return state.isAir || state.`is`(this)
+    }
+
+    private fun getLowerHalf(level: LevelReader, pos: BlockPos, state: BlockState): LowerHalfInfo? {
         if (isLowestSection(state)) {
             return LowerHalfInfo(pos, state)
         } else {
             val blockPosDown = pos.below(if (state.getValue(SECTION) == TripleBlockSection.MIDDLE) 1 else 2)
-            val blockState = world.getBlockState(blockPosDown)
+            val blockState = level.getBlockState(blockPosDown)
             return if (isLowestSection(blockState)) LowerHalfInfo(blockPosDown, blockState)
             else null
         }
     }
 
     override fun isValidBonemealTarget(world: LevelReader, pos: BlockPos, state: BlockState): Boolean {
-        val lowerHalfInfo = this.getLowerHalf(world, pos, state)
+        val lowerHalfInfo = getLowerHalf(world, pos, state)
         return if (lowerHalfInfo == null) false
-        else this.canGrow(world, lowerHalfInfo.pos, lowerHalfInfo.state, lowerHalfInfo.state.getValue(AGE) + 1)
+        else canGrow(world, lowerHalfInfo.pos, lowerHalfInfo.state, lowerHalfInfo.state.getValue(AGE) + 1)
     }
 
     override fun isBonemealSuccess(world: Level, random: RandomSource, pos: BlockPos, state: BlockState): Boolean = true
 
     override fun performBonemeal(world: ServerLevel, random: RandomSource, pos: BlockPos, state: BlockState) {
-        val lowerHalfInfo = this.getLowerHalf(world, pos, state)
+        val lowerHalfInfo = getLowerHalf(world, pos, state)
         if (lowerHalfInfo != null) {
-            this.grow(world, lowerHalfInfo.state, lowerHalfInfo.pos, 1)
+            grow(world, lowerHalfInfo.state, lowerHalfInfo.pos, 1)
         }
     }
 
-    private class LowerHalfInfo(val pos: BlockPos, val state: BlockState) {
-        fun pos(): BlockPos = this.pos
-        fun state(): BlockState = this.state
-    }
+    class LowerHalfInfo(val pos: BlockPos, val state: BlockState)
 
     companion object {
+
+        /**
+         * This includes stage 6, which is the stalk block
+         */
         const val MAX_AGE: Int = 6
         val AGE: IntegerProperty = BlockStateProperties.AGE_5
-        private val FULL_SHAPE =
-            Shapes.block()
-        private val HALF_SHAPE =
-            box(0.0, 0.0, 0.0, 16.0, 8.0, 16.0)
 
-        private fun defaultCornCrop(): Block = DnDBlocks.CORN_CROP
-        private fun defaultCornPlant(): Block = DnDBlocks.CORN
-        private fun canGrowInto(world: LevelReader, pos: BlockPos): Boolean {
-            val blockState = world.getBlockState(pos)
-            return blockState.isAir || blockState.`is`(defaultCornCrop())
-        }
+        private val FULL_SHAPE = Shapes.block()
+        private val HALF_SHAPE = box(0.0, 0.0, 0.0, 16.0, 8.0, 16.0)
 
         private fun hasEnoughLight(world: LevelReader, pos: BlockPos): Boolean = cropHasSufficientLight(world, pos)
-        private fun isLowestSection(state: BlockState): Boolean =
-            state.`is`(defaultCornCrop()) && state.getValue(SECTION) == TripleBlockSection.BOTTOM
+
+        private fun isLowestSection(state: BlockState): Boolean {
+            return state.hasProperty(SECTION) && state.getValue(SECTION) == TripleBlockSection.BOTTOM
+        }
 
         private fun heightAtAge(age: Int, height: Int): Boolean {
             return ((height == 1 && age < 2) ||
@@ -207,6 +218,7 @@ class CornCropBlock(settings: Properties) : TripleTallPlantBlock(settings), Bone
                     (height == 3))
         }
 
-        private fun heightAtAge(age: Int): Int = if (age < 2) 1 else if (age < 4) 2 else 3
+        fun heightAtAge(age: Int): Int = (age / 2) + 1
+
     }
 }

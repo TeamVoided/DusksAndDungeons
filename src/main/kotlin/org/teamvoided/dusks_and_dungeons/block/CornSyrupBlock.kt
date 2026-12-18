@@ -1,7 +1,3 @@
-/*
- * TODO(cleanup)
- */
-
 package org.teamvoided.dusks_and_dungeons.block
 
 import com.mojang.serialization.MapCodec
@@ -15,8 +11,7 @@ import net.minecraft.sounds.SoundEvents
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.item.PrimedTnt
-import net.minecraft.world.entity.vehicle.AbstractMinecart
-import net.minecraft.world.entity.vehicle.Boat
+import net.minecraft.world.entity.vehicle.VehicleEntity
 import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.HalfTransparentBlock
@@ -27,7 +22,8 @@ import net.minecraft.world.phys.shapes.VoxelShape
 import org.teamvoided.dusks_and_dungeons.init.DnDBlocks
 import kotlin.math.abs
 
-class CornSyrupBlock(settings: Properties) : HalfTransparentBlock(settings) {
+class CornSyrupBlock(properties: Properties) : HalfTransparentBlock(properties) {
+
     public override fun codec(): MapCodec<CornSyrupBlock> = CODEC
 
     override fun getCollisionShape(
@@ -36,26 +32,26 @@ class CornSyrupBlock(settings: Properties) : HalfTransparentBlock(settings) {
         return SHAPE
     }
 
-    override fun fallOn(world: Level, state: BlockState, pos: BlockPos, entity: Entity, fallDistance: Float) {
-        entity.playSound(SoundEvents.HONEY_BLOCK_SLIDE, 1.0f, 0.5f)
-        if (!world.isClientSide) addRichParticles(entity)
+    override fun fallOn(level: Level, state: BlockState, pos: BlockPos, entity: Entity, fallDistance: Float) {
+        entity.playSound(SoundEvents.HONEY_BLOCK_SLIDE, 1.0f, PITCH)
+        if (!level.isClientSide) addRichParticles(entity)
 
-        if (entity.causeFallDamage(fallDistance, 0.2f, world.damageSources().fall())) {
+        if (entity.causeFallDamage(fallDistance, 0.2f, level.damageSources().fall())) {
             entity.playSound(
                 soundType.fallSound,
-                soundType.getVolume() * 0.5f, soundType.getPitch() * 0.5f
+                soundType.getVolume() * PITCH, soundType.getPitch() * PITCH
             )
         }
     }
 
-    override fun entityInside(state: BlockState, world: Level, pos: BlockPos, entity: Entity) {
-        if (this.isSliding(pos, entity)) {
-            this.triggerAdvancement(entity, pos)
-            this.updateSlidingVelocity(entity)
-            this.addCollisionEffects(world, entity)
+    override fun entityInside(state: BlockState, level: Level, pos: BlockPos, entity: Entity) {
+        if (isSliding(pos, entity)) {
+            triggerAdvancement(entity, pos)
+            updateSlidingVelocity(entity)
+            addCollisionEffects(level, entity)
         }
 
-        super.entityInside(state, world, pos, entity)
+        super.entityInside(state, level, pos, entity)
     }
 
     private fun isSliding(pos: BlockPos, entity: Entity): Boolean {
@@ -70,49 +66,60 @@ class CornSyrupBlock(settings: Properties) : HalfTransparentBlock(settings) {
                 }
     }
 
-    private fun triggerAdvancement(entity: Entity, pos: BlockPos) {
-        if (entity is ServerPlayer && entity.level().gameTime % TICKS_PER_SECOND.toLong() == 0L) {
+    fun triggerAdvancement(entity: Entity, pos: BlockPos) {
+        if (entity is ServerPlayer && entity.level().gameTime % TICKS_PER_SECOND == 0L) {
             CriteriaTriggers.HONEY_BLOCK_SLIDE.trigger(entity, entity.level().getBlockState(pos))
         }
     }
 
-    private fun updateSlidingVelocity(entity: Entity) {
-        val vec3d = entity.deltaMovement
-        entity.deltaMovement = if (vec3d.y < -START_SLIDING_SPEED) {
-            val d = -THROTTLE_SLIDE_SPEED / vec3d.y
-            Vec3(vec3d.x * d, -THROTTLE_SLIDE_SPEED, vec3d.z * d)
-        } else Vec3(vec3d.x, -THROTTLE_SLIDE_SPEED, vec3d.z)
+    fun updateSlidingVelocity(entity: Entity) {
+        val newDelta = entity.deltaMovement
+        entity.deltaMovement = if (newDelta.y < -START_SLIDING_SPEED) {
+            val hScale = -THROTTLE_SLIDE_SPEED / newDelta.y
+            Vec3(newDelta.x * hScale, -THROTTLE_SLIDE_SPEED, newDelta.z * hScale)
+        } else {
+            Vec3(newDelta.x, -THROTTLE_SLIDE_SPEED, newDelta.z)
+        }
 
         entity.resetFallDistance()
     }
 
-    private fun addCollisionEffects(world: Level, entity: Entity) {
-        if (hasHoneyBlockEffects(entity)) {
-            if (world.random.nextInt(5) == 0) entity.playSound(SoundEvents.HONEY_BLOCK_SLIDE, 1.0f, 0.5f)
-            if (!world.isClientSide && world.random.nextInt(5) == 0) addRegularParticles(entity)
+    fun addCollisionEffects(level: Level, entity: Entity) {
+        if (hasSyrupParticles(entity)) {
+            if (level.random.nextInt(5) == 0) {
+                entity.playSound(SoundEvents.HONEY_BLOCK_SLIDE, 1.0f, PITCH)
+            }
+            if (!level.isClientSide && level.random.nextInt(5) == 0) {
+                addRegularParticles(entity)
+            }
         }
     }
 
     companion object {
+
         val CODEC: MapCodec<CornSyrupBlock> = simpleCodec(::CornSyrupBlock)
 
-        private const val START_SLIDING_SPEED = 0.13
-        private const val MIN_FALL_SPEED_TO_SLIDE = 0.08
-        private const val THROTTLE_SLIDE_SPEED = 0.05
-        private const val TICKS_PER_SECOND = 20
+        const val START_SLIDING_SPEED = 0.13
+        const val MIN_FALL_SPEED_TO_SLIDE = 0.08
+        const val THROTTLE_SLIDE_SPEED = 0.05
+        const val TICKS_PER_SECOND = 20
+        const val PITCH = 0.5f
+
         val SHAPE: VoxelShape = box(1.0, 0.0, 1.0, 15.0, 15.0, 15.0)
 
-        fun hasHoneyBlockEffects(entity: Entity): Boolean =
-            entity is LivingEntity || entity is AbstractMinecart || entity is PrimedTnt || entity is Boat
+        fun hasSyrupParticles(entity: Entity): Boolean {
+            return entity is LivingEntity || entity is VehicleEntity || entity is PrimedTnt
+        }
 
         fun addRegularParticles(entity: Entity) = addParticles(entity, 5)
 
         fun addRichParticles(entity: Entity) = addParticles(entity, 10)
 
         fun addParticles(entity: Entity, count: Int) {
-            if (entity.level() is ServerLevel) {
+            val level = entity.level()
+            if (level is ServerLevel) {
                 val blockState = DnDBlocks.CORN_SYRUP_BLOCK.defaultBlockState()
-                (entity.level() as ServerLevel).sendParticles(
+                level.sendParticles(
                     BlockParticleOption(ParticleTypes.BLOCK, blockState),
                     entity.x, entity.y, entity.z, count, 0.0, 0.0, 0.0, 0.0
                 )

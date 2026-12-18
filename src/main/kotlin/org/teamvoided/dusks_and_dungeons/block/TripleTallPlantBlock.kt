@@ -61,13 +61,13 @@ open class TripleTallPlantBlock(properties: Properties) : BushBlock(properties) 
     }
 
     override fun updateShape(
-        state: BlockState, dir: Direction, neighborState: BlockState,
+        state: BlockState, direction: Direction, neighborState: BlockState,
         level: LevelAccessor, pos: BlockPos, neighborPos: BlockPos,
     ): BlockState {
-        return if (!state.canSurvive(level, pos) && neighborUpdatesAboveAndBelow(state, dir, neighborState))
+        return if (!state.canSurvive(level, pos) && neighborUpdatesAboveAndBelow(state, direction, neighborState))
             Blocks.AIR.defaultBlockState()
         else
-            super.updateShape(state, dir, neighborState, level, pos, neighborPos)
+            super.updateShape(state, direction, neighborState, level, pos, neighborPos)
     }
 
     open fun neighborUpdatesAboveAndBelow(state: BlockState, dir: Direction, neighborState: BlockState): Boolean {
@@ -77,7 +77,7 @@ open class TripleTallPlantBlock(properties: Properties) : BushBlock(properties) 
     }
 
     override fun setPlacedBy(
-        level: Level, pos: BlockPos, state: BlockState, entity: LivingEntity?, itemStack: ItemStack,
+        level: Level, pos: BlockPos, state: BlockState, entity: LivingEntity?, stack: ItemStack,
     ) {
         val middlePos = pos.above()
         val topPos = pos.above(2)
@@ -107,6 +107,7 @@ open class TripleTallPlantBlock(properties: Properties) : BushBlock(properties) 
     }
 
     override fun getSeed(state: BlockState, pos: BlockPos): Long {
+        @Suppress("DEPRECATION")
         return Mth.getSeed(
             pos.x,
             pos.below(if (state.getValue(SECTION) == TripleBlockSection.BOTTOM) 0 else 1).y,

@@ -8,6 +8,8 @@ import org.teamvoided.dusks_and_dungeons.util.tag
 
 object DnDEntityTypeTags {
 
+    val NO_CORN_SLOWDOWN = key("no_corn_slowdown")
+
     fun key(id: String): TagKey<EntityType<*>> = Registries.ENTITY_TYPE.tag(id(id))
 
 }

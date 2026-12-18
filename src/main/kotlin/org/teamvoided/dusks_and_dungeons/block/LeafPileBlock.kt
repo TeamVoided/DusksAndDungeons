@@ -92,7 +92,7 @@ open class LeafPileBlock(properties: Properties) : Block(properties), SimpleWate
                 || super.skipRendering(state, stateFrom, direction)
     }
 
-    // TODO(end) ask dusk why this is commented out
+    // TODO(end) figure out if can prevent spinning when in block
     /* override fun canPathfindThrough(
          state: BlockState, world: BlockView, pos: BlockPos, type: NavigationType
      ): Boolean = true*/

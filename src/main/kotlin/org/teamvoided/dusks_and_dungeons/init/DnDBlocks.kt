@@ -144,7 +144,7 @@ object DnDBlocks {
 
     // Corn
     val CORN_CROP = registerNoItem("corn_crop", ::CornCropBlock, Prop.corn().randomTicks()).grassLike()
-    val CORN = registerNoItem("corn", ::CornMazeBlock, Prop.corn().offsetType(OffsetType.XYZ)).grassLike()
+    val CORN = registerNoItem("corn", ::CornStalkBlock, Prop.corn().offsetType(OffsetType.XYZ)).grassLike()
     val CORN_BLOCK = register("corn_block", ::RotatedPillarBlock, ofFullCopy(CHERRY_PLANKS).mapColor(MapColor.GOLD))
         .axe()
 
