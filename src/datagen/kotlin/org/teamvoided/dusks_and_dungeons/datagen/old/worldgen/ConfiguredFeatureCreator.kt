@@ -217,7 +217,7 @@ object ConfiguredFeatureCreator {
                     .add(
                         PlacementUtils.inlinePlaced(
                             Feature.SIMPLE_BLOCK,
-                            SimpleBlockConfiguration(SimpleStateProvider.simple(Blocks.VERDANT_FROGLIGHT)),
+                            SimpleBlockConfiguration(SimpleStateProvider.simple(DnDBlocks.GLOW_FRUIT)),
                             BlockPredicateFilter.forPredicate(BlockPredicate.ONLY_IN_AIR_PREDICATE)
                         )
                     ).build()

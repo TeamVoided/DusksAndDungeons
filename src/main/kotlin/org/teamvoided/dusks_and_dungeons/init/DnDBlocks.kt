@@ -65,11 +65,11 @@ object DnDBlocks {
     val BLOCKS: List<Block> get() = getModEntries(BuiltInRegistries.BLOCK)
 
     // Collections
-    val SETS = mutableSetOf<AbstractBlockSet>()
-    val COLOR_CONSORTIUM = mutableSetOf<ColorConsortium<*>>()
+    val SETS: MutableSet<AbstractBlockSet> = mutableSetOf()
+    val COLOR_CONSORTIUM: MutableSet<ColorConsortium<*>> = mutableSetOf()
 
 
-    val EVIL_BLOCKS = mutableSetOf<Block>()
+    val EVIL_BLOCKS: MutableSet<Block> = mutableSetOf()
 
     init { //  Pre Block Init
         DnDBlockSetTypes.init()
@@ -182,7 +182,7 @@ object DnDBlocks {
     ).axe()
 
     //TODO("set sound type to resin")
-    val GLOW_FRUIT = register(
+    val GLOW_FRUIT = registerNoItem(
         "glorange", ::RotatedPillarBlock,
         Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(0.6f).luminance(15).sound(SoundType.FROGLIGHT)
     ).axe().hoe()
@@ -193,7 +193,7 @@ object DnDBlocks {
         .cutout().grass().tint().hoe().sword()
     val OVERGROWTH_BUSH = register("overgrowth_bush", ::OvergrowthBushBlock, ofFullCopy(AZALEA))
         .cutout().grass().tint()
-    val POTTED_OVERGROWTH_BUSH =
+    val POTTED_OVERGROWTH_BUSH: Block =
         registerNoItemOld("potted_overgrowth_bush", flowerPot(OVERGROWTH_BUSH)).cutout().grass()
     val HANGING_OVERGROWTH = register(
         "hanging_overgrowth", ::HangingFloraBlock,

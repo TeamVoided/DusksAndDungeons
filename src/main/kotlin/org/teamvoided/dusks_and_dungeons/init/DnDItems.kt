@@ -62,6 +62,7 @@ object DnDItems {
         it.stacksTo(16)
     }
 
+    val GLOW_FRUIT = register("glorange", { NameBlockItem(DnDBlocks.GLOW_FRUIT, it) }, { it.food(DnDFoods.GLOW_FRUIT) })
     val VERDANT_DOOR = register("verdant_door", { DoubleHighBlockItem(DnDBlocks.VERDANT_DOOR, it) })
     val VERDANT_SIGN = register("verdant_sign", { SignItem(it, DnDBlocks.VERDANT_SIGN, DnDBlocks.VERDANT_WALL_SIGN) }) {
         it.stacksTo(16)
@@ -89,9 +90,7 @@ object DnDItems {
 
     val CORN_KERNELS = register("corn_kernels", { NameBlockItem(DnDBlocks.CORN_CROP, it) })
     val CORN_STALK = register("corn_stalk", { TripleTallBlockItem(DnDBlocks.CORN, it) })
-    val CORN = register("corn", ::Item) {
-        it.food(DnDFoods.CORN)
-    }
+    val CORN = register("corn", ::Item) { it.food(DnDFoods.CORN) }
     val CORN_SYRUP_BOTTLE = register("corn_syrup_bottle", ::HoneyBottleItem) {
         it.craftRemainder(Items.GLASS_BOTTLE)
             .food(Foods.HONEY_BOTTLE)
