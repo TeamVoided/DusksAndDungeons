@@ -181,6 +181,12 @@ object DnDBlocks {
         "golden_mushroom_stem_block", ::HugeMushroomBlock, Prop.GOLDEN_MUSHROOM_BLOCK.luminance(9)
     ).axe()
 
+    //TODO("set sound type to resin")
+    val GLOW_FRUIT = register(
+        "glorange", ::RotatedPillarBlock,
+        Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(0.6f).luminance(15).sound(SoundType.FROGLIGHT)
+    ).axe().hoe()
+
     // Overgrowth
     val OVERGROWTH_BLOCK = register("overgrowth_block", ::OvergrowthBlock, ofFullCopy(MOSS_BLOCK)).grass().tint().hoe()
     val OVERGROWTH_CARPET = register("overgrowth_carpet", ::MossyCarpetBlock, ofFullCopy(MOSS_CARPET).noOcclusion())

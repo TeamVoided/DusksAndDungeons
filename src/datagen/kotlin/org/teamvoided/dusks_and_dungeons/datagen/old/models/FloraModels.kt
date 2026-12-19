@@ -29,6 +29,12 @@ object FloraModels {
             DnDBlocks.GOLDEN_MUSHROOM_STEM_BLOCK, DnDBlocks.GOLDEN_MUSHROOM_BLOCK.model().suffix("_inside")
         )
 
+        gen.createRotatedPillarWithHorizontalVariant(
+            DnDBlocks.GLOW_FRUIT,
+            TexturedModel.COLUMN,
+            TexturedModel.COLUMN_HORIZONTAL
+        )
+
         gen.rotatedLikeNetherrack(DnDBlocks.OVERGROWTH_BLOCK, TexturedModel.LEAVES)
         gen.createItemModel(DnDBlocks.OVERGROWTH_CARPET)
         gen.createTrivialBlock(DnDBlocks.VERDANT_LEAVES, TexturedModel.LEAVES)
